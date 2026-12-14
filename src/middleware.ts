@@ -30,13 +30,24 @@ export async function middleware(request: NextRequest) {
   if (!user && (path.startsWith("/feed") || path.startsWith("/post") || path.startsWith("/discover") || path.startsWith("/profile") || path.startsWith("/settings"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    // Preserve the originally-requested page (e.g. a shared post/profile
+    // link) so login/signup can return the user there instead of /feed.
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
 
   // Redirect logged-in users away from auth pages
   if (user && (path === "/login" || path === "/signup")) {
+    const next = request.nextUrl.searchParams.get("next");
     const url = request.nextUrl.clone();
-    url.pathname = "/feed";
+    if (next && next.startsWith("/")) {
+      const [nextPath, nextSearch] = next.split("?");
+      url.pathname = nextPath;
+      url.search = nextSearch ? `?${nextSearch}` : "";
+    } else {
+      url.pathname = "/feed";
+      url.search = "";
+    }
     return NextResponse.redirect(url);
   }
 
