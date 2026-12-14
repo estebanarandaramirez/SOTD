@@ -83,6 +83,7 @@ async function sendFCM(
 function buildMessage(type: string, actor: string): { title: string; body: string } {
   switch (type) {
     case "like":            return { title: "New like",       body: `@${actor} liked your song` };
+    case "comment_like":    return { title: "New like",       body: `@${actor} liked your comment` };
     case "follow":          return { title: "New follower",   body: `@${actor} started following you` };
     case "comment":         return { title: "New comment",    body: `@${actor} commented on your post` };
     case "mention_post":    return { title: "You were mentioned", body: `@${actor} mentioned you in a post` };

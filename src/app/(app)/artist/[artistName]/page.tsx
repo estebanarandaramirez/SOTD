@@ -41,7 +41,7 @@ export default async function ArtistPage({ params }: { params: { artistName: str
       .from("posts")
       .select("*, likes(count), comments(count), profiles!user_id(username, avatar_url)")
       .ilike("artist_name", artistName)
-      .order("posted_date", { ascending: false }),
+      .order("created_at", { ascending: false }),
   ]);
 
   // Only apply name validation when falling back to name search (no id or track available)
