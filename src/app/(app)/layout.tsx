@@ -4,6 +4,14 @@ import { NavSidebar } from "@/components/nav-sidebar";
 import { MobileNav } from "@/components/mobile-nav";
 import { getEasternDate } from "@/lib/utils";
 
+// supabase-js calls fetch() under the hood with no explicit cache option,
+// so Next's Data Cache is free to cache them by default — independent of,
+// and in addition to, any client-side caching. Every page under here is
+// per-user and mutated constantly (likes, comments, posts), so none of it
+// should ever be served from that cache. See:
+// https://supabase.com/docs/guides/troubleshooting/nextjs-1314-stale-data-when-changing-rls-or-table-data-85b8oQ
+export const dynamic = "force-dynamic";
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();

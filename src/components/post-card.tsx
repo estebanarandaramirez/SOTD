@@ -14,6 +14,7 @@ import { CommentSheet } from "./comment-sheet";
 import { CommentList } from "./comment-list";
 import { AudioPlayer } from "./audio-player";
 import { ImageViewer } from "./image-viewer";
+import { usePostCache, usePatchPost } from "@/lib/post-cache";
 
 const SpotifyIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className}>
@@ -27,13 +28,15 @@ interface PostCardProps {
   variant?: "banner" | "compact";
 }
 
-export function PostCard({ post, currentUserId, variant = "banner" }: PostCardProps) {
+export function PostCard({ post: initialPost, currentUserId, variant = "banner" }: PostCardProps) {
   const router = useRouter();
-  const [liked, setLiked] = useState(post.liked_by_me);
-  const [likeCount, setLikeCount] = useState(post.like_count);
+  const post = usePostCache(initialPost);
+  const patchPost = usePatchPost();
+  const liked = post.liked_by_me;
+  const likeCount = post.like_count;
+  const commentCount = post.comment_count;
   const [showPlayer, setShowPlayer] = useState(false);
   const [showComments, setShowComments] = useState(false);
-  const [commentCount, setCommentCount] = useState(post.comment_count);
   const [note, setNote] = useState(post.note);
   const [editingNote, setEditingNote] = useState(false);
   const [noteInput, setNoteInput] = useState(post.note ?? "");
@@ -64,15 +67,12 @@ export function PostCard({ post, currentUserId, variant = "banner" }: PostCardPr
     if (!currentUserId) return;
     const supabase = createClient();
     if (liked) {
-      setLiked(false);
-      setLikeCount((n) => n - 1);
+      patchPost(post.id, (p) => ({ liked_by_me: false, like_count: p.like_count - 1 }));
       await supabase.from("likes").delete().match({ post_id: post.id, user_id: currentUserId });
     } else {
-      setLiked(true);
-      setLikeCount((n) => n + 1);
+      patchPost(post.id, (p) => ({ liked_by_me: true, like_count: p.like_count + 1 }));
       await supabase.from("likes").insert({ post_id: post.id, user_id: currentUserId });
     }
-    router.refresh();
   }
 
   // ── Compact (horizontal) variant ─────────────────────────────────────────
@@ -235,7 +235,7 @@ export function PostCard({ post, currentUserId, variant = "banner" }: PostCardPr
             <CommentList
               postId={post.id}
               currentUserId={currentUserId}
-              onCommentAdded={() => setCommentCount((n) => n + 1)}
+              onCommentAdded={() => patchPost(post.id, (p) => ({ comment_count: p.comment_count + 1 }))}
             />
           </div>
         )}
@@ -248,7 +248,7 @@ export function PostCard({ post, currentUserId, variant = "banner" }: PostCardPr
             onOpenChange={setShowComments}
             postId={post.id}
             currentUserId={currentUserId}
-            onCommentAdded={() => setCommentCount((n) => n + 1)}
+            onCommentAdded={() => patchPost(post.id, (p) => ({ comment_count: p.comment_count + 1 }))}
           />
         </div>
 
@@ -481,7 +481,7 @@ export function PostCard({ post, currentUserId, variant = "banner" }: PostCardPr
             <CommentList
               postId={post.id}
               currentUserId={currentUserId}
-              onCommentAdded={() => setCommentCount((n) => n + 1)}
+              onCommentAdded={() => patchPost(post.id, (p) => ({ comment_count: p.comment_count + 1 }))}
             />
           </div>
         )}
@@ -494,7 +494,7 @@ export function PostCard({ post, currentUserId, variant = "banner" }: PostCardPr
           onOpenChange={setShowComments}
           postId={post.id}
           currentUserId={currentUserId}
-          onCommentAdded={() => setCommentCount((n) => n + 1)}
+          onCommentAdded={() => patchPost(post.id, (p) => ({ comment_count: p.comment_count + 1 }))}
         />
       </div>
 
