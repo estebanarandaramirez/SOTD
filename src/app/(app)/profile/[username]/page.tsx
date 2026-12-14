@@ -228,6 +228,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
           </div>
         ) : (
           <PostList
+            queryKey={["profile", profile.id]}
             initialPosts={rawPosts.map((post) => ({
               ...post,
               username: profile.username,

@@ -1,30 +1,25 @@
 "use client";
 
-import { useState } from "react";
 import { PostCard } from "./post-card";
+import { usePostListQuery } from "@/lib/use-post-list-query";
 import type { FeedPost } from "@/types/database";
 
-const PAGE_SIZE = 10;
-
 interface PostListProps {
+  queryKey: readonly unknown[];
   initialPosts: FeedPost[];
   currentUserId?: string;
   variant: "banner" | "compact";
   loadMore: (offset: number) => Promise<FeedPost[]>;
 }
 
-export function PostList({ initialPosts, currentUserId, variant, loadMore }: PostListProps) {
-  const [posts, setPosts] = useState(initialPosts);
-  const [loading, setLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(initialPosts.length === PAGE_SIZE);
+export function PostList({ queryKey, initialPosts, currentUserId, variant, loadMore }: PostListProps) {
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = usePostListQuery({
+    queryKey,
+    initialPosts,
+    loadMore,
+  });
 
-  async function handleLoadMore() {
-    setLoading(true);
-    const newPosts = await loadMore(posts.length);
-    setPosts((prev) => [...prev, ...newPosts]);
-    if (newPosts.length < PAGE_SIZE) setHasMore(false);
-    setLoading(false);
-  }
+  const posts = data?.pages.flat() ?? initialPosts;
 
   return (
     <>
@@ -34,14 +29,14 @@ export function PostList({ initialPosts, currentUserId, variant, loadMore }: Pos
         ))}
       </div>
 
-      {hasMore && (
+      {hasNextPage && (
         <div className="flex justify-center pt-4">
           <button
-            onClick={handleLoadMore}
-            disabled={loading}
+            onClick={() => fetchNextPage()}
+            disabled={isFetchingNextPage}
             className="px-6 py-2 rounded-full border border-border text-sm font-medium hover:bg-muted transition-colors disabled:opacity-50"
           >
-            {loading ? "Loading…" : "Load more"}
+            {isFetchingNextPage ? "Loading…" : "Load more"}
           </button>
         </div>
       )}

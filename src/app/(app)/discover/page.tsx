@@ -39,6 +39,7 @@ async function AllPosts({ userId, genre, view }: { userId: string; genre?: strin
 
   return (
     <PostList
+      queryKey={["discover", "all", genre ?? null]}
       initialPosts={posts as FeedPost[]}
       currentUserId={userId}
       variant={view}
@@ -69,6 +70,7 @@ async function ForYouPosts({ userId, view }: { userId: string; view: "compact" |
 
   return (
     <PostList
+      queryKey={["discover", "foryou"]}
       initialPosts={posts as FeedPost[]}
       currentUserId={userId}
       variant={view}
@@ -99,6 +101,7 @@ async function ExplorePosts({ userId, view }: { userId: string; view: "compact" 
 
   return (
     <PostList
+      queryKey={["discover", "explore"]}
       initialPosts={posts as FeedPost[]}
       currentUserId={userId}
       variant={view}

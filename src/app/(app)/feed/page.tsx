@@ -36,10 +36,12 @@ function getSinceDate(filter: Filter): string {
 async function FeedPosts({
   userId,
   sinceDate,
+  filter,
   view,
 }: {
   userId: string;
   sinceDate: string;
+  filter: Filter;
   view: "compact" | "banner";
 }) {
   const supabase = createClient();
@@ -73,6 +75,7 @@ async function FeedPosts({
 
   return (
     <PostList
+      queryKey={["feed", filter]}
       initialPosts={posts as FeedPost[]}
       currentUserId={userId}
       variant={view}
@@ -177,7 +180,7 @@ export default async function FeedPage({
           </div>
         }
       >
-        <FeedPosts userId={user.id} sinceDate={sinceDate} view={view} />
+        <FeedPosts userId={user.id} sinceDate={sinceDate} filter={activeFilter} view={view} />
       </Suspense>
     </div>
   );
