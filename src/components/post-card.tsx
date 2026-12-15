@@ -85,7 +85,7 @@ export function PostCard({ post: initialPost, currentUserId, variant = "banner" 
           <div className="relative w-32 flex-shrink-0 bg-muted self-stretch overflow-hidden">
             {post.image_url ? (
               <div
-                className="absolute inset-0 flex overflow-x-auto overscroll-x-none snap-x snap-mandatory touch-pan-x [&::-webkit-scrollbar]:hidden"
+                className="absolute inset-0 flex overflow-x-auto overscroll-x-none snap-x snap-mandatory [&::-webkit-scrollbar]:hidden"
                 style={{ scrollbarWidth: "none" }}
                 onScroll={(e) => {
                   const i = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth);
@@ -98,7 +98,7 @@ export function PostCard({ post: initialPost, currentUserId, variant = "banner" 
                   )}
                 </div>
                 <div className="relative w-full h-full flex-shrink-0 snap-center">
-                  <Image src={post.image_url} alt="" fill className="object-cover" />
+                  <ImageViewer src={post.image_url} className="absolute inset-0 block w-full h-full" />
                 </div>
               </div>
             ) : (
@@ -275,7 +275,7 @@ export function PostCard({ post: initialPost, currentUserId, variant = "banner" 
         <div className="relative h-72 bg-muted overflow-hidden">
           {post.image_url ? (
             <div
-              className="absolute inset-0 flex overflow-x-auto overscroll-x-none snap-x snap-mandatory touch-pan-x [&::-webkit-scrollbar]:hidden"
+              className="absolute inset-0 flex overflow-x-auto overscroll-x-none snap-x snap-mandatory [&::-webkit-scrollbar]:hidden"
               style={{ scrollbarWidth: "none" }}
               onScroll={(e) => {
                 const i = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth);
