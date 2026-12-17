@@ -13,6 +13,7 @@ import type { FeedPost } from "@/types/database";
 import { NotificationBell } from "@/components/notification-bell";
 import { PostReminderBanner } from "@/components/post-reminder-banner";
 import { ExportFeedButton } from "@/components/export-feed-button";
+import { SPOTIFY_EXPORT_ENABLED } from "@/lib/feature-flags";
 
 const FILTERS = [
   { label: "Today",      value: "today" },
@@ -101,11 +102,15 @@ export default async function FeedPage({
 
   const hasPostedToday = (count ?? 0) > 0;
 
-  const { data: exportRow } = await supabase
-    .from("spotify_exports")
-    .select("enabled, needs_reauth")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const exportRow = SPOTIFY_EXPORT_ENABLED
+    ? (
+        await supabase
+          .from("spotify_exports")
+          .select("enabled, needs_reauth")
+          .eq("user_id", user.id)
+          .maybeSingle()
+      ).data
+    : null;
 
   const exportState =
     exportRow == null
@@ -131,7 +136,7 @@ export default async function FeedPage({
         <div className="flex items-center justify-between gap-4">
           <h1 className="text-xl font-bold">Friends</h1>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <ExportFeedButton exportState={exportState} />
+            {SPOTIFY_EXPORT_ENABLED && <ExportFeedButton exportState={exportState} />}
             <NotificationBell variant="icon" />
             {!hasPostedToday && (
               <Link
